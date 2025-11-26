@@ -375,3 +375,114 @@ textarea:focus {
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
     border-color: #41a7f5;
 }
+
+/* ===== CORREÇÕES PARA AS IMAGENS ===== */
+
+/* Melhorias para as imagens dos produtos */
+.product-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    object-position: center;
+    background-color: #f8fafc;
+    padding: 10px;
+    transition: transform 0.3s ease;
+}
+
+.product-card:hover img {
+    transform: scale(1.05);
+}
+
+/* Container para imagens com fallback */
+.image-container {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+/* Para imagens no carrinho */
+#cartItems img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    background-color: white;
+    padding: 5px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+}
+
+/* Para imagens na lista de desejos */
+.wishlist-card img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    background-color: white;
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+}
+
+/* Placeholder para quando a imagem não carrega */
+.image-container::before {
+    content: "📷";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2rem;
+    opacity: 0.3;
+    z-index: 1;
+}
+
+/* Loading state para imagens */
+.image-loading {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Garantir que todas as imagens tenham um fallback decente */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Melhorar a qualidade de exibição das imagens */
+.image-high-quality {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+}
+
+/* Responsividade para imagens em diferentes dispositivos */
+@media (max-width: 768px) {
+    .product-card img {
+        height: 160px;
+        padding: 8px;
+    }
+    
+    #cartItems img {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .wishlist-card img {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (max-width: 480px) {
+    .product-card img {
+        height: 140px;
+        padding: 6px;
+    }
+}

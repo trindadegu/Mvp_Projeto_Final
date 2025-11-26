@@ -10,7 +10,7 @@ let products = JSON.parse(localStorage.getItem('techstore_products')) || [
         stock: 5,
         description: "Notebook profissional com chip M2 Pro, ideal para profissionais criativos e desenvolvedores.",
         category: "notebooks",
-        image: "https://picsum.photos/300/200?random=1"
+        image: "https://images8.kabum.com.br/produtos/fotos/658778/macbook-pro-apple-16-m4-cpu-14-nucleos-gpu-20-nucleos-24gb-ram-ssd-512gb-preto-espacial-mx2x3bz-a_1731332770_gg.jpg"
     },
     {
         id: 2,
@@ -19,7 +19,7 @@ let products = JSON.parse(localStorage.getItem('techstore_products')) || [
         stock: 10,
         description: "Smartphone flagship com câmera avançada e design premium em titânio.",
         category: "smartphones",
-        image: "https://picsum.photos/300/200?random=2"
+        image: "https://m.media-amazon.com/images/I/416MG51rNgL._AC_SX679_.jpg"
     },
     {
         id: 3,
@@ -28,7 +28,7 @@ let products = JSON.parse(localStorage.getItem('techstore_products')) || [
         stock: 15,
         description: "Fones de ouvido com cancelamento ativo de ruído e qualidade de áudio excepcional.",
         category: "audio",
-        image: "https://picsum.photos/300/200?random=3"
+        image: "https://m.media-amazon.com/images/I/41FBUBvUY1L._AC_SX679_.jpg"
     },
     {
         id: 4,
@@ -37,7 +37,7 @@ let products = JSON.parse(localStorage.getItem('techstore_products')) || [
         stock: 8,
         description: "Tablet versátil para trabalho e entretenimento com tela Liquid Retina.",
         category: "tablets",
-        image: "https://picsum.photos/300/200?random=4"
+        image: "https://m.media-amazon.com/images/I/511vXoVIcJL._AC_SX679_.jpg"
     },
     {
         id: 5,
@@ -46,7 +46,7 @@ let products = JSON.parse(localStorage.getItem('techstore_products')) || [
         stock: 12,
         description: "Smartphone Android com câmera tripla e tela Dynamic AMOLED 2X.",
         category: "smartphones",
-        image: "https://picsum.photos/300/200?random=5"
+        image: "https://m.magazineluiza.com.br/a-static/420x420/smartphone-samsung-galaxy-s24-62-galaxy-ai-256gb-preto-5g-8gb-ram-cam-tripla-50mp-selfie-12mp-bateria-4000mah-dual-chip/magazineluiza/238095300/e7d6a769c701da9491194643ae02c865.jpg"
     },
     {
         id: 6,
@@ -55,7 +55,7 @@ let products = JSON.parse(localStorage.getItem('techstore_products')) || [
         stock: 3,
         description: "Notebook ultrafino com processador Intel Core i7 e tela InfinityEdge.",
         category: "notebooks",
-        image: "https://picsum.photos/300/200?random=6"
+        image: "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/xps-notebooks/xps-13-9350/media-gallery/platinum/notebook-xps-13-9350-t-oled-sl-gallery-1.psd?fmt=png-alpha&pscan=auto&scl=1&hei=402&wid=699&qlt=100,1&resMode=sharp2&size=699,402&chrss=full"
     }
 ];
 
@@ -231,13 +231,13 @@ function createProductCard(product) {
     const heartClass = isWishlisted ? 'fas text-red-500' : 'far text-gray-400 hover:text-red-500';
 
     card.innerHTML = `
-        <div class="relative">
+        <div class="relative image-container">
             <img 
                 src="${product.image}" 
                 alt="${product.name}" 
-                class="w-full h-48 object-cover"
+                class="w-full h-48 object-contain bg-gray-50 p-4"
                 loading="lazy"
-                onerror="this.src='https://picsum.photos/300/200?random=99'"
+                onerror="this.src='https://picsum.photos/300/200?random=99'; this.className='w-full h-48 object-cover'"
             >
             <div class="absolute top-2 right-2 ${stockColor} text-white px-2 py-1 rounded text-xs font-medium">
                 ${stockStatus}
@@ -458,7 +458,7 @@ function renderWishlist() {
         
         card.innerHTML = `
             <div class="flex items-center space-x-4">
-                <img src="${product.image}" alt="${product.name}" class="w-12 h-12 object-cover rounded-lg">
+                <img src="${product.image}" alt="${product.name}" class="w-12 h-12 object-contain bg-gray-50 p-1 rounded-lg">
                 <div>
                     <h4 class="font-semibold text-secondary">${product.name}</h4>
                     <p class="text-sm text-primary font-bold">R$ ${formatPrice(product.price)}</p>
@@ -564,12 +564,16 @@ function showNotification(message, type) {
     }, 3000);
 }
 
+// CORREÇÃO COMPLETA DA EDIÇÃO DE PRODUTOS
 function editProduct(productId) {
+    console.log('Editando produto ID:', productId);
+    
     const product = products.find(function(p) {
         return p.id === productId;
     });
     
     if (product) {
+        // CORREÇÃO: Preencher todos os campos corretamente
         document.getElementById('productId').value = product.id;
         document.getElementById('productName').value = product.name;
         document.getElementById('productPrice').value = product.price;
@@ -578,7 +582,14 @@ function editProduct(productId) {
         document.getElementById('productImage').value = product.image;
         document.getElementById('productCategory').value = product.category;
         document.getElementById('modalTitle').textContent = 'Editar Produto';
-        showProductForm();
+        
+        // CORREÇÃO: Mostrar o modal após preencher os dados
+        const productModal = document.getElementById('productModal');
+        productModal.classList.remove('hidden');
+        
+        console.log('Dados do produto preenchidos:', product);
+    } else {
+        console.error('Produto não encontrado com ID:', productId);
     }
 }
 
@@ -769,7 +780,7 @@ function renderCartItems() {
         total += subtotal;
         
         itemDiv.innerHTML = `
-            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded-lg">
+            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-contain bg-white p-2 rounded-lg">
             <div class="flex-1">
                 <h4 class="font-semibold text-secondary">${item.name}</h4>
                 <p class="text-sm text-tertiary">R$ ${formatPrice(item.price)} x ${item.quantity}</p>
@@ -958,6 +969,7 @@ function closeModal() {
     productModal.classList.add('hidden');
 }
 
+// CORREÇÃO COMPLETA DA FUNÇÃO DE SUBMIT DO PRODUTO
 function handleProductSubmit(event) {
     event.preventDefault();
     
@@ -969,13 +981,17 @@ function handleProductSubmit(event) {
     const productCategory = document.getElementById('productCategory').value;
     const productImage = document.getElementById('productImage').value || `https://picsum.photos/300/200?random=${Date.now()}`;
     
-    console.log('Product ID:', productId);
+    console.log('=== SUBMIT DO PRODUTO ===');
+    console.log('Product ID:', productId, 'Tipo:', typeof productId);
     console.log('Product Name:', productName);
     
-    if (productId) {
-        // Editar produto existente
-        const productIndex = products.findIndex(p => p.id === parseInt(productId));
+    if (productId && productId !== '') {
+        // CORREÇÃO: Editar produto existente
+        const productIdNum = parseInt(productId);
+        const productIndex = products.findIndex(p => p.id === productIdNum);
        
+        console.log('Índice encontrado:', productIndex);
+        
         if (productIndex !== -1) {
             products[productIndex] = {
                 ...products[productIndex],
@@ -987,6 +1003,11 @@ function handleProductSubmit(event) {
                 image: productImage
             };
             showNotification('Produto atualizado com sucesso!', 'success');
+            console.log('Produto atualizado:', products[productIndex]);
+        } else {
+            console.error('Produto não encontrado para edição');
+            showNotification('Erro: Produto não encontrado!', 'error');
+            return;
         }
     } else {
         // Adicionar novo produto
