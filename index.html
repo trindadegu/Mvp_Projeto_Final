@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore - Sistema de Gerenciamento</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#41a7f5",
+                        secondary: "#000000",
+                        tertiary: "#bdbdbd",
+                        dark: "#1a1a1a",
+                        light: "#f8fafc"
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-light font-sans">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50 border-b border-tertiary">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between py-4">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-laptop-code text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold text-secondary">TechStore</span>
+                        <p class="text-xs text-tertiary">Sistema de Gerenciamento</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#about" class="text-secondary hover:text-primary transition-colors font-medium">
+                        <i class="fas fa-users mr-2"></i>Sobre Nós
+                    </a>
+                    <a href="#products" class="text-secondary hover:text-primary transition-colors font-medium">
+                        <i class="fas fa-box mr-2"></i>Produtos
+                    </a>
+                    <a href="#categories" class="text-secondary hover:text-primary transition-colors font-medium">
+                        <i class="fas fa-tags mr-2"></i>Categorias
+                    </a>
+                    <a href="#wishlist" class="text-secondary hover:text-primary transition-colors font-medium">
+                        <i class="fas fa-heart mr-2"></i>Desejos
+                    </a>
+                    <a href="#reports" class="text-secondary hover:text-primary transition-colors font-medium">
+                        <i class="fas fa-chart-bar mr-2"></i>Relatórios
+                    </a>
+                </nav>
+
+                <!-- User Menu -->
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <button id="cartButton" class="bg-primary text-white p-2 rounded-lg hover:bg-blue-400 transition-colors">
+                            <i class="fas fa-shopping-cart"></i>
+                        </button>
+                        <span id="cartCount" class="cart-badge">0</span>
+                    </div>
+                    
+                    <!-- Hamburger Menu Button -->
+                    <button id="hamburgerButton" class="md:hidden text-secondary hover:text-primary transition-colors">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    
+                    <div class="hidden md:flex w-10 h-10 bg-tertiary rounded-full items-center justify-center cursor-pointer hover:bg-gray-400 transition-colors">
+                        <i class="fas fa-user text-secondary"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation Menu -->
+            <div id="mobileMenu" class="md:hidden hidden bg-white border-t border-tertiary py-4">
+                <div class="flex flex-col space-y-4">
+                    <a href="#about" class="text-secondary hover:text-primary transition-colors font-medium py-2 border-b border-tertiary">
+                        <i class="fas fa-users mr-3"></i>Sobre Nós
+                    </a>
+                    <a href="#products" class="text-secondary hover:text-primary transition-colors font-medium py-2 border-b border-tertiary">
+                        <i class="fas fa-box mr-3"></i>Produtos
+                    </a>
+                    <a href="#categories" class="text-secondary hover:text-primary transition-colors font-medium py-2 border-b border-tertiary">
+                        <i class="fas fa-tags mr-3"></i>Categorias
+                    </a>
+                    <a href="#wishlist" class="text-secondary hover:text-primary transition-colors font-medium py-2 border-b border-tertiary">
+                        <i class="fas fa-heart mr-3"></i>Desejos
+                    </a>
+                    <a href="#reports" class="text-secondary hover:text-primary transition-colors font-medium py-2">
+                        <i class="fas fa-chart-bar mr-3"></i>Relatórios
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Área para Notificações -->
+    <div id="notificationArea"></div>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Hero Section com Introdução -->
+        <section class="mb-16 text-center">
+            <div class="max-w-4xl mx-auto">
+                <h1 class="text-4xl md:text-5xl font-bold text-secondary mb-6">
+                    Bem-vindo ao <span class="text-primary">TechStore</span>
+                </h1>
+                <p class="text-xl text-tertiary mb-8 leading-relaxed">
+                    O sistema completo de gerenciamento para sua loja de tecnologia. 
+                    Gerencie produtos, estoque, pedidos e muito mais em uma plataforma 
+                    intuitiva e poderosa desenvolvida para otimizar seu negócio.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#products" class="bg-primary text-white px-8 py-3 rounded-lg hover:bg-blue-400 transition-colors font-medium text-lg">
+                        <i class="fas fa-play mr-2"></i>Começar Agora
+                    </a>
+                    <a href="#about" class="border border-primary text-primary px-8 py-3 rounded-lg hover:bg-primary hover:text-white transition-colors font-medium text-lg">
+                        <i class="fas fa-info-circle mr-2"></i>Conheça a Equipe
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Stats -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-tertiary hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-tertiary text-sm font-medium">Total de Produtos</p>
+                        <h3 id="totalProducts" class="text-2xl font-bold text-secondary">0</h3>
+                        <p class="text-xs text-tertiary mt-1">Em estoque</p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-box text-primary text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-tertiary hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-tertiary text-sm font-medium">Valor em Estoque</p>
+                        <h3 id="stockValue" class="text-2xl font-bold text-secondary">R$ 0,00</h3>
+                        <p class="text-xs text-tertiary mt-1">Valor total</p>
+                    </div>
+                    <div class="w-12 h-12 bg-green-50 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-chart-line text-primary text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-tertiary hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-tertiary text-sm font-medium">Categorias</p>
+                        <h3 id="totalCategories" class="text-2xl font-bold text-secondary">0</h3>
+                        <p class="text-xs text-tertiary mt-1">Ativas</p>
+                    </div>
+                    <div class="w-12 h-12 bg-purple-50 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-tags text-primary text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-tertiary hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-tertiary text-sm font-medium">Pedidos Hoje</p>
+                        <h3 id="todayOrders" class="text-2xl font-bold text-secondary">0</h3>
+                        <p class="text-xs text-tertiary mt-1">Realizados hoje</p>
+                    </div>
+                    <div class="w-12 h-12 bg-orange-50 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-shopping-bag text-primary text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Us Section -->
+        <section id="about" class="mb-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-secondary mb-4">Nossa Equipe</h2>
+                <p class="text-lg text-tertiary max-w-2xl mx-auto">
+                    Conheça os talentosos desenvolvedores por trás do TechStore. 
+                    Uma equipe apaixonada por tecnologia e inovação, dedicada a criar 
+                    a melhor experiência de gerenciamento para sua loja.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8" id="teamGrid">
+                <!-- Team members will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section id="products" class="mb-12">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-secondary mb-2">Gerenciar Produtos</h2>
+                    <p class="text-tertiary">Adicione, edite ou remova produtos do catálogo</p>
+                </div>
+                <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3 mt-4 md:mt-0">
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            id="searchInput"
+                            placeholder="Buscar produtos..." 
+                            class="pl-4 pr-10 py-2 border border-tertiary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white w-full"
+                        >
+                        <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-tertiary hover:text-primary">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="showProductForm()" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-400 transition-colors font-medium">
+                            <i class="fas fa-plus mr-2"></i>Novo Produto
+                        </button>
+                        <button onclick="showClearProductsModal()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors font-medium">
+                            <i class="fas fa-trash mr-2"></i>Limpar Tudo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-white rounded-lg p-4 mb-6 shadow-sm border border-tertiary">
+                <div class="flex flex-wrap gap-4 items-center">
+                    <span class="text-sm font-medium text-secondary">Filtrar por:</span>
+                    <select id="categoryFilter" class="px-3 py-2 border border-tertiary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white">
+                        <option value="all">Todas as Categorias</option>
+                    </select>
+                    <select id="priceFilter" class="px-3 py-2 border border-tertiary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white">
+                        <option value="all">Todos os Preços</option>
+                        <option value="low">Até R$ 1000</option>
+                        <option value="medium">R$ 1000 - R$ 5000</option>
+                        <option value="high">Acima de R$ 5000</option>
+                    </select>
+                    <select id="stockFilter" class="px-3 py-2 border border-tertiary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white">
+                        <option value="all">Todos os Estoques</option>
+                        <option value="low">Estoque Baixo</option>
+                        <option value="out">Sem Estoque</option>
+                    </select>
+                    <button id="clearFiltersButton" class="text-tertiary hover:text-secondary transition-colors text-sm">
+                        <i class="fas fa-times mr-1"></i>Limpar Filtros
+                    </button>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="productsGrid">
+                <!-- Products will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Categories Section -->
+        <section id="categories" class="mb-12">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-secondary mb-2">Categorias</h2>
+                    <p class="text-tertiary">Organize seus produtos por categorias</p>
+                </div>
+                <button onclick="showCategoryForm()" class="bg-secondary text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Nova Categoria
+                </button>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="categoriesGrid">
+                <!-- Categories will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Wishlist Section -->
+        <section id="wishlist" class="mb-12">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-secondary mb-2">Minha Lista de Desejos</h2>
+                    <p class="text-tertiary">Produtos que você gostaria de comprar</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="wishlistGrid">
+                <!-- Wishlist items will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Low Stock Alerts Section -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-secondary mb-4">Alertas de Estoque Baixo</h2>
+            <div id="lowStockAlerts">
+                <!-- Alerts will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="mb-12">
+            <div class="bg-white rounded-xl shadow-sm border border-tertiary p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-secondary mb-2">Relatórios e Analytics</h2>
+                        <p class="text-tertiary">Análises e estatísticas do seu negócio em tempo real</p>
+                    </div>
+                    <button onclick="generateReport()" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-400 transition-colors">
+                        <i class="fas fa-sync-alt mr-2"></i>Atualizar Relatório
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Sales Chart -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h3 class="font-semibold text-secondary mb-4">Vendas por Categoria</h3>
+                        <div class="chart-container">
+                            <canvas id="categoryChart" width="400" height="250"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Stock Status -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h3 class="font-semibold text-secondary mb-4">Status do Estoque</h3>
+                        <ul id="stockStatusList" class="space-y-2">
+                            <!-- Stock status will be loaded here -->
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Detailed Reports -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-blue-50 rounded-lg p-4 text-center">
+                        <i class="fas fa-shopping-cart text-primary text-2xl mb-2"></i>
+                        <h4 class="font-semibold text-secondary">Total de Vendas</h4>
+                        <p id="totalOrders" class="text-2xl font-bold text-primary">0</p>
+                        <p class="text-xs text-tertiary mt-1">Pedidos realizados</p>
+                    </div>
+                    <div class="bg-green-50 rounded-lg p-4 text-center">
+                        <i class="fas fa-chart-line text-primary text-2xl mb-2"></i>
+                        <h4 class="font-semibold text-secondary">Ticket Médio</h4>
+                        <p id="avgOrderValue" class="text-2xl font-bold text-primary">R$ 0,00</p>
+                        <p class="text-xs text-tertiary mt-1">Por pedido</p>
+                    </div>
+                    <div class="bg-purple-50 rounded-lg p-4 text-center">
+                        <i class="fas fa-money-bill-wave text-primary text-2xl mb-2"></i>
+                        <h4 class="font-semibold text-secondary">Receita Total</h4>
+                        <p id="totalRevenue" class="text-2xl font-bold text-primary">R$ 0,00</p>
+                        <p class="text-xs text-tertiary mt-1">Faturamento</p>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h3 class="font-semibold text-secondary mb-4">Pedidos Recentes</h3>
+                    <ul id="recentOrdersList" class="space-y-2">
+                        <!-- Recent orders will be loaded here -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-secondary text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                            <i class="fas fa-laptop-code text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold">TechStore</span>
+                    </div>
+                    <p class="text-tertiary">Sistema profissional de gerenciamento de loja online.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Tecnologias</h3>
+                    <ul class="space-y-2 text-tertiary">
+                        <li class="flex items-center space-x-2">
+                            <i class="fab fa-html5 text-primary"></i>
+                            <span>HTML5</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i class="fab fa-css3-alt text-primary"></i>
+                            <span>CSS3</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i class="fab fa-js-square text-primary"></i>
+                            <span>JavaScript</span>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Funcionalidades</h3>
+                    <ul class="space-y-2 text-tertiary">
+                        <li><i class="fas fa-check text-primary mr-2"></i>CRUD Completo</li>
+                        <li><i class="fas fa-check text-primary mr-2"></i>Carrinho de Compras</li>
+                        <li><i class="fas fa-check text-primary mr-2"></i>Dashboard</li>
+                        <li><i class="fas fa-check text-primary mr-2"></i>Filtros Avançados</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Contato</h3>
+                    <div class="flex space-x-3">
+                        <a href="#" class="w-10 h-10 bg-tertiary rounded-lg flex items-center justify-center hover:bg-primary transition-colors">
+                            <i class="fab fa-github text-secondary"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-tertiary rounded-lg flex items-center justify-center hover:bg-primary transition-colors">
+                            <i class="fab fa-linkedin text-secondary"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-tertiary rounded-lg flex items-center justify-center hover:bg-primary transition-colors">
+                            <i class="fab fa-twitter text-secondary"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-tertiary">
+                <p>&copy; 2025 TechStore. Sistema de Gerenciamento </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Product Form Modal -->
+    <div id="productModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-secondary" id="modalTitle">Adicionar Produto</h3>
+                <button onclick="closeModal()" class="text-tertiary hover:text-secondary">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="productForm" class="space-y-4">
+                <input type="hidden" id="productId">
+                
+                <div>
+                    <label class="block text-sm font-medium text-secondary mb-1">Nome do Produto *</label>
+                    <input type="text" id="productName" required class="w-full px-3 py-2 border border-tertiary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-secondary mb-1">Preço *</label>
+                        <input type="number" id="productPrice" step="0.01" min="0" required class="w-full px-3 py-2 border border-tertiary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-secondary mb-1">Estoque *</label>
+                        <input type="number" id="productStock" min="0" required class="w-full px-3 py-2 border border-tertiary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-secondary mb-1">Descrição</label>
+                    <textarea id="productDescription" rows="3" class="w-full px-3 py-2 border border-tertiary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white"></textarea>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-secondary mb-1">Categoria *</label>
+                    <select id="productCategory" required class="w-full px-3 py-2 border border-tertiary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white">
+                        <option value="">Selecione uma categoria</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-secondary mb-1">Imagem URL</label>
+                    <input type="url" id="productImage" class="w-full px-3 py-2 border border-tertiary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white" placeholder="https://exemplo.com/imagem.jpg">
+                </div>
+                
+                <div class="flex space-x-3 pt-4">
+                    <button type="button" onclick="closeModal()" class="flex-1 px-4 py-2 border border-tertiary rounded-lg hover:bg-gray-50 transition-colors text-secondary">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-400 transition-colors">
+                        Salvar Produto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Shopping Cart Modal -->
+    <div id="cartModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-secondary">Carrinho de Compras</h3>
+                <button onclick="closeCartModal()" class="text-tertiary hover:text-secondary">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="cartItems" class="space-y-4 mb-6 max-h-60 overflow-y-auto">
+                <!-- Cart items will be loaded here -->
+            </div>
+            
+            <div class="border-t border-tertiary pt-4">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="font-semibold text-secondary">Total:</span>
+                    <span id="cartTotal" class="text-xl font-bold text-primary">R$ 0,00</span>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="clearCart()" class="flex-1 bg-red-500 text-white py-3 rounded-lg hover:bg-red-600 transition-colors font-medium">
+                        <i class="fas fa-trash mr-2"></i>Limpar
+                    </button>
+                    <button onclick="checkout()" class="flex-1 bg-primary text-white py-3 rounded-lg hover:bg-blue-400 transition-colors font-medium">
+                        <i class="fas fa-credit-card mr-2"></i>Finalizar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Form Modal -->
+    <div id="categoryModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-secondary">Nova Categoria</h3>
+                <button onclick="closeCategoryModal()" class="text-tertiary hover:text-secondary">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="categoryForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-secondary mb-1">Nome da Categoria *</label>
+                    <input type="text" id="categoryName" required class="w-full px-3 py-2 border border-tertiary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-secondary mb-1">Ícone</label>
+                    <select id="categoryIcon" class="w-full px-3 py-2 border border-tertiary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white">
+                        <option value="laptop">💻 Laptop</option>
+                        <option value="mobile-alt">📱 Smartphone</option>
+                        <option value="headphones">🎧 Áudio</option>
+                        <option value="tablet-alt">📟 Tablet</option>
+                        <option value="tv">📺 TV</option>
+                        <option value="camera">📷 Câmera</option>
+                    </select>
+                </div>
+                
+                <div class="flex space-x-3 pt-4">
+                    <button type="button" onclick="closeCategoryModal()" class="flex-1 px-4 py-2 border border-tertiary rounded-lg hover:bg-gray-50 transition-colors text-secondary">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 bg-secondary text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors">
+                        Criar Categoria
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Clear All Products Confirmation Modal -->
+    <div id="clearProductsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-secondary">Confirmar Limpeza</h3>
+                <button onclick="closeClearProductsModal()" class="text-tertiary hover:text-secondary">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="mb-6">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+                </div>
+                <p class="text-center text-secondary mb-2">Tem certeza que deseja remover TODOS os produtos?</p>
+                <p class="text-center text-tertiary text-sm">Esta ação não pode ser desfeita e removerá permanentemente todos os produtos do sistema.</p>
+            </div>
+            
+            <div class="flex space-x-3">
+                <button onclick="closeClearProductsModal()" class="flex-1 px-4 py-2 border border-tertiary rounded-lg hover:bg-gray-50 transition-colors text-secondary">
+                    Cancelar
+                </button>
+                <button onclick="confirmClearAllProducts()" class="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                    Sim, Remover Tudo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
