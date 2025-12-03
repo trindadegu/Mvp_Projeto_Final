@@ -70,6 +70,9 @@ let cart = JSON.parse(localStorage.getItem('techstore_cart')) || [];
 let orders = JSON.parse(localStorage.getItem('techstore_orders')) || [];
 let wishlist = JSON.parse(localStorage.getItem('techstore_wishlist')) || [];
 
+// NOVA VARIÁVEL PARA TEMA
+let currentTheme = localStorage.getItem('techstore_theme') || 'light';
+
 let team = [
     {
         id: 1,
@@ -126,13 +129,20 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function initializeApp() {
+    // Inicializa o tema
+    applyTheme(currentTheme);
+    updateThemeIcon();
+    
+    console.log('Inicializando aplicação...');
+    console.log('Elemento lowStockAlerts:', lowStockAlertsEl);
+    
     renderProducts();
     updateCategoryCount(); 
     renderCategories();
     updateDashboard();
     setupEventListeners();
     updateCartCount();
-    renderLowStockAlerts();
+    renderLowStockAlerts(); // CORREÇÃO: Garantir que é chamada
     renderWishlist();
     renderTeam();
     
@@ -150,6 +160,9 @@ function initializeApp() {
     setTimeout(() => {
         updateReports();
     }, 500);
+    
+    // Teste inicial para verificar se os alertas aparecem
+    console.log('Produtos com estoque baixo:', products.filter(p => p.stock > 0 && p.stock <= 3));
 }
 
 function setupEventListeners() {
@@ -172,6 +185,40 @@ function setupEventListeners() {
     if (clearAllProductsButton) {
         clearAllProductsButton.addEventListener('click', showClearProductsModal);
     }
+    
+    // NOVO: Event listener para o toggle de tema
+    const themeToggle = document.getElementById('themeToggle');
+    if (themeToggle) {
+        themeToggle.addEventListener('click', toggleTheme);
+    }
+}
+
+// FUNÇÕES PARA GERENCIAR TEMA DARK/LIGHT
+function toggleTheme() {
+    currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+    localStorage.setItem('techstore_theme', currentTheme);
+    applyTheme(currentTheme);
+    updateThemeIcon();
+    showNotification(`Tema alterado para ${currentTheme === 'dark' ? 'escuro' : 'claro'}`, 'info');
+}
+
+function applyTheme(theme) {
+    if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+    } else {
+        document.documentElement.classList.remove('dark');
+    }
+}
+
+function updateThemeIcon() {
+    const themeIcon = document.getElementById('themeIcon');
+    if (themeIcon) {
+        if (currentTheme === 'dark') {
+            themeIcon.className = 'fas fa-sun text-yellow-400';
+        } else {
+            themeIcon.className = 'fas fa-moon';
+        }
+    }
 }
 
 function toggleMobileMenu() {
@@ -191,11 +238,11 @@ function renderProducts(productsToRender = products) {
         
         const title = document.createElement('p');
         title.textContent = 'Nenhum produto encontrado';
-        title.className = 'text-tertiary text-lg font-medium';
+        title.className = 'text-tertiary text-lg font-medium dark:text-gray-400';
         
         const subtitle = document.createElement('p');
         subtitle.textContent = 'Tente ajustar os filtros ou buscar por outro termo';
-        subtitle.className = 'text-tertiary text-sm mt-2';
+        subtitle.className = 'text-tertiary text-sm mt-2 dark:text-gray-500';
         
         noProductDiv.appendChild(icon);
         noProductDiv.appendChild(title);
@@ -212,7 +259,7 @@ function renderProducts(productsToRender = products) {
 
 function createProductCard(product) {
     const card = document.createElement('div');
-    card.className = 'product-card bg-white rounded-xl overflow-hidden shadow-lg border border-tertiary hover:shadow-xl transition-all duration-300 animated-card';
+    card.className = 'product-card bg-white rounded-xl overflow-hidden shadow-lg border border-tertiary hover:shadow-xl transition-all duration-300 animated-card dark:bg-gray-800 dark:border-gray-700';
     
     let stockStatus = 'EM ESTOQUE';
     let stockColor = 'bg-green-500';
@@ -228,14 +275,14 @@ function createProductCard(product) {
     const isWishlisted = wishlist.find(function(item) {
         return item.id === product.id;
     });
-    const heartClass = isWishlisted ? 'fas text-red-500' : 'far text-gray-400 hover:text-red-500';
+    const heartClass = isWishlisted ? 'fas text-red-500' : 'far text-gray-400 hover:text-red-500 dark:text-gray-300';
 
     card.innerHTML = `
         <div class="relative image-container">
             <img 
                 src="${product.image}" 
                 alt="${product.name}" 
-                class="w-full h-48 object-contain bg-gray-50 p-4"
+                class="w-full h-48 object-contain bg-gray-50 p-4 dark:bg-gray-900"
                 loading="lazy"
                 onerror="this.src='https://picsum.photos/300/200?random=99'; this.className='w-full h-48 object-cover'"
             >
@@ -245,13 +292,13 @@ function createProductCard(product) {
         </div>
         <div class="p-4">
             <div class="flex items-start justify-between mb-2">
-                <h3 class="font-semibold text-lg text-secondary flex-1">${product.name}</h3>
-                <span class="text-xs text-tertiary bg-gray-100 px-2 py-1 rounded ml-2">${product.category}</span>
+                <h3 class="font-semibold text-lg text-secondary flex-1 dark:text-white">${product.name}</h3>
+                <span class="text-xs text-tertiary bg-gray-100 px-2 py-1 rounded ml-2 dark:bg-gray-700 dark:text-gray-300">${product.category}</span>
             </div>
-            <p class="text-tertiary text-sm mb-3 line-clamp-2">${product.description}</p>
+            <p class="text-tertiary text-sm mb-3 line-clamp-2 dark:text-gray-400">${product.description}</p>
             <div class="flex items-center justify-between mb-3">
                 <span class="text-2xl font-bold text-primary">R$ ${formatPrice(product.price)}</span>
-                <span class="text-sm text-tertiary">${product.stock} unidades</span>
+                <span class="text-sm text-tertiary dark:text-gray-400">${product.stock} unidades</span>
             </div>
             <div class="flex space-x-2">
                 <button 
@@ -263,19 +310,19 @@ function createProductCard(product) {
                 </button>
                 <button 
                     onclick="toggleWishlist(${product.id})" 
-                    class="p-2 rounded-lg border border-tertiary hover:bg-gray-100 transition-colors"
+                    class="p-2 rounded-lg border border-tertiary hover:bg-gray-100 transition-colors dark:border-gray-600 dark:hover:bg-gray-700"
                 >
                     <i class="${heartClass} fa-heart"></i>
                 </button>
                 <button 
                     onclick="editProduct(${product.id})" 
-                    class="p-2 rounded-lg border border-tertiary hover:bg-gray-100 transition-colors"
+                    class="p-2 rounded-lg border border-tertiary hover:bg-gray-100 transition-colors dark:border-gray-600 dark:hover:bg-gray-700"
                 >
-                    <i class="fas fa-edit text-gray-500"></i>
+                    <i class="fas fa-edit text-gray-500 dark:text-gray-300"></i>
                 </button>
                 <button 
                     onclick="deleteProduct(${product.id})" 
-                    class="p-2 rounded-lg border border-tertiary hover:bg-gray-100 transition-colors"
+                    class="p-2 rounded-lg border border-tertiary hover:bg-gray-100 transition-colors dark:border-gray-600 dark:hover:bg-gray-700"
                 >
                     <i class="fas fa-trash text-red-500"></i>
                 </button>
@@ -340,7 +387,7 @@ function renderCategories() {
     
     categories.forEach(function(category) {
         const card = document.createElement('div');
-        card.className = 'category-card bg-white rounded-xl p-4 shadow-sm border border-tertiary text-center cursor-pointer hover:shadow-md transition-all duration-300';
+        card.className = 'category-card bg-white rounded-xl p-4 shadow-sm border border-tertiary text-center cursor-pointer hover:shadow-md transition-all duration-300 dark:bg-gray-800 dark:border-gray-700';
         
         card.addEventListener('click', function() {
             categoryFilter.value = category.name.toLowerCase();
@@ -353,11 +400,11 @@ function renderCategories() {
         });
         
         card.innerHTML = `
-            <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+            <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3 dark:bg-primary/20">
                 <i class="fas fa-${category.icon} text-primary text-xl"></i>
             </div>
-            <h3 class="font-semibold text-secondary">${category.name}</h3>
-            <p class="text-sm text-tertiary mt-1">${category.count} produtos</p>
+            <h3 class="font-semibold text-secondary dark:text-white">${category.name}</h3>
+            <p class="text-sm text-tertiary mt-1 dark:text-gray-400">${category.count} produtos</p>
         `;
         
         categoriesGrid.appendChild(card);
@@ -405,26 +452,41 @@ function updateDashboard() {
     todayOrdersEl.textContent = todayOrders;
 }
 
+// CORREÇÃO DA FUNÇÃO renderLowStockAlerts
 function renderLowStockAlerts() {
+    console.log('Função renderLowStockAlerts chamada');
+    console.log('Elemento lowStockAlertsEl:', lowStockAlertsEl);
+    
+    if (!lowStockAlertsEl) {
+        console.error('Elemento lowStockAlerts não encontrado!');
+        return;
+    }
+    
     lowStockAlertsEl.textContent = '';
     
+    // Filtra produtos com estoque baixo (maior que 0 e menor ou igual a 3)
     const lowStockProducts = products.filter(function(product) {
         return product.stock > 0 && product.stock <= 3;
     });
     
+    console.log('Produtos com estoque baixo encontrados:', lowStockProducts.length);
+    console.log('Todos os produtos:', products);
+    
     if (lowStockProducts.length === 0) {
         lowStockAlertsEl.innerHTML = `
-            <div class="text-center py-4 text-tertiary">
+            <div class="text-center py-4 text-tertiary dark:text-gray-400">
                 <i class="fas fa-check-circle text-xl mb-2"></i>
                 <p class="text-sm">Nenhum alerta de estoque baixo.</p>
+                <p class="text-xs mt-1">Os alertas aparecerão quando produtos tiverem 3 ou menos unidades em estoque.</p>
             </div>
         `;
         return;
     }
     
     lowStockProducts.forEach(function(product) {
+        console.log('Criando alerta para:', product.name);
         const alertDiv = document.createElement('div');
-        alertDiv.className = 'bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-3 mb-2 rounded-lg animated-alert';
+        alertDiv.className = 'bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-3 mb-2 rounded-lg animated-alert dark:bg-yellow-900/30 dark:border-yellow-600 dark:text-yellow-200';
         alertDiv.innerHTML = `
             <div class="flex items-center justify-between">
                 <p class="font-medium">
@@ -433,9 +495,50 @@ function renderLowStockAlerts() {
                 </p>
                 <span class="text-sm font-bold">${product.stock} un.</span>
             </div>
+            <p class="text-xs mt-1 dark:text-yellow-300">Restam apenas ${product.stock} unidades em estoque</p>
         `;
         lowStockAlertsEl.appendChild(alertDiv);
     });
+}
+
+// FUNÇÃO DE TESTE PARA ALERTAS
+function createLowStockTest() {
+    console.log('Criando produtos de teste com estoque baixo...');
+    
+    // Adiciona alguns produtos com estoque baixo para teste
+    const testProducts = [
+        {
+            id: Date.now() + 1,
+            name: "Mouse Gamer Teste",
+            price: 199.99,
+            stock: 2, // Estoque baixo!
+            description: "Mouse gamer para teste de alertas",
+            category: "perifericos",
+            image: "https://picsum.photos/300/200?random=100"
+        },
+        {
+            id: Date.now() + 2,
+            name: "Teclado Mecânico Teste",
+            price: 399.99,
+            stock: 1, // Estoque muito baixo!
+            description: "Teclado mecânico para teste de alertas",
+            category: "perifericos",
+            image: "https://picsum.photos/300/200?random=101"
+        }
+    ];
+    
+    testProducts.forEach(product => {
+        products.push(product);
+    });
+    
+    saveToLocalStorage();
+    updateCategoryCount();
+    renderProducts();
+    renderLowStockAlerts(); // Atualiza os alertas
+    updateDashboard();
+    
+    console.log('Produtos de teste adicionados. Verifique os alertas de estoque baixo.');
+    showNotification('Produtos de teste com estoque baixo adicionados!', 'success');
 }
 
 function renderWishlist() {
@@ -443,7 +546,7 @@ function renderWishlist() {
     
     if (wishlist.length === 0) {
         wishlistGrid.innerHTML = `
-            <div class="col-span-full text-center py-12 text-tertiary">
+            <div class="col-span-full text-center py-12 text-tertiary dark:text-gray-400">
                 <i class="fas fa-heart-broken text-4xl mb-4"></i>
                 <p class="text-lg font-medium">Sua Lista de Desejos está vazia</p>
                 <p class="text-sm mt-2">Adicione produtos clicando no ícone de coração.</p>
@@ -454,13 +557,13 @@ function renderWishlist() {
     
     wishlist.forEach(function(product) {
         const card = document.createElement('div');
-        card.className = 'wishlist-card bg-white rounded-xl p-4 shadow-sm border border-tertiary flex items-center justify-between hover:shadow-md transition-all duration-300';
+        card.className = 'wishlist-card bg-white rounded-xl p-4 shadow-sm border border-tertiary flex items-center justify-between hover:shadow-md transition-all duration-300 dark:bg-gray-800 dark:border-gray-700';
         
         card.innerHTML = `
             <div class="flex items-center space-x-4">
-                <img src="${product.image}" alt="${product.name}" class="w-12 h-12 object-contain bg-gray-50 p-1 rounded-lg">
+                <img src="${product.image}" alt="${product.name}" class="w-12 h-12 object-contain bg-gray-50 p-1 rounded-lg dark:bg-gray-900">
                 <div>
-                    <h4 class="font-semibold text-secondary">${product.name}</h4>
+                    <h4 class="font-semibold text-secondary dark:text-white">${product.name}</h4>
                     <p class="text-sm text-primary font-bold">R$ ${formatPrice(product.price)}</p>
                 </div>
             </div>
@@ -473,7 +576,7 @@ function renderWishlist() {
                 </button>
                 <button 
                     onclick="toggleWishlist(${product.id})" 
-                    class="p-2 bg-red-100 text-red-500 rounded-lg hover:bg-red-200 transition-colors"
+                    class="p-2 bg-red-100 text-red-500 rounded-lg hover:bg-red-200 transition-colors dark:bg-red-900/30 dark:text-red-400"
                 >
                     <i class="fas fa-trash"></i>
                 </button>
@@ -492,7 +595,7 @@ function renderTeam() {
     
     team.forEach(function(member) {
         const card = document.createElement('div');
-        card.className = 'team-card bg-white rounded-xl p-6 shadow-lg border border-tertiary text-center hover:shadow-xl transition-all duration-300';
+        card.className = 'team-card bg-white rounded-xl p-6 shadow-lg border border-tertiary text-center hover:shadow-xl transition-all duration-300 dark:bg-gray-800 dark:border-gray-700';
         
         card.innerHTML = `
             <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-4 border-primary/50">
@@ -503,9 +606,9 @@ function renderTeam() {
                     onerror="this.src='https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&crop=face'"
                 >
             </div>
-            <h3 class="text-xl font-bold text-secondary mb-1">${member.name}</h3>
+            <h3 class="text-xl font-bold text-secondary mb-1 dark:text-white">${member.name}</h3>
             <p class="text-primary font-medium mb-3">${member.role}</p>
-            <p class="text-sm text-tertiary mb-4">${member.description}</p>
+            <p class="text-sm text-tertiary mb-4 dark:text-gray-400">${member.description}</p>
         `;
         
         teamGrid.appendChild(card);
@@ -522,6 +625,7 @@ function saveToLocalStorage() {
     localStorage.setItem('techstore_cart', JSON.stringify(cart));
     localStorage.setItem('techstore_orders', JSON.stringify(orders));
     localStorage.setItem('techstore_wishlist', JSON.stringify(wishlist));
+    localStorage.setItem('techstore_theme', currentTheme);
 }
 
 function showNotification(message, type) {
@@ -613,6 +717,7 @@ function deleteProduct(productId) {
             renderProducts();
             renderWishlist(); 
             updateDashboard();
+            renderLowStockAlerts(); // Atualizar alertas após deletar
             showNotification('Produto excluído com sucesso!', 'success');
         }
     }
@@ -636,6 +741,7 @@ function confirmClearAllProducts() {
     renderProducts();
     renderWishlist();
     updateDashboard();
+    renderLowStockAlerts(); // Atualizar alertas
     closeClearProductsModal();
     showNotification('Todos os produtos foram removidos com sucesso!', 'success');
 }
@@ -759,7 +865,7 @@ function renderCartItems() {
     
     if (cart.length === 0) {
         const emptyDiv = document.createElement('div');
-        emptyDiv.className = 'text-center py-8 text-tertiary';
+        emptyDiv.className = 'text-center py-8 text-tertiary dark:text-gray-400';
         emptyDiv.innerHTML = `
             <i class="fas fa-shopping-cart text-4xl mb-4"></i>
             <p class="font-medium">Seu carrinho está vazio</p>
@@ -774,27 +880,27 @@ function renderCartItems() {
     
     cart.forEach(function(item) {
         const itemDiv = document.createElement('div');
-        itemDiv.className = 'flex items-center space-x-4 p-3 bg-gray-50 rounded-lg';
+        itemDiv.className = 'flex items-center space-x-4 p-3 bg-gray-50 rounded-lg dark:bg-gray-700';
         
         const subtotal = item.price * item.quantity;
         total += subtotal;
         
         itemDiv.innerHTML = `
-            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-contain bg-white p-2 rounded-lg">
+            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-contain bg-white p-2 rounded-lg dark:bg-gray-800">
             <div class="flex-1">
-                <h4 class="font-semibold text-secondary">${item.name}</h4>
-                <p class="text-sm text-tertiary">R$ ${formatPrice(item.price)} x ${item.quantity}</p>
+                <h4 class="font-semibold text-secondary dark:text-white">${item.name}</h4>
+                <p class="text-sm text-tertiary dark:text-gray-400">R$ ${formatPrice(item.price)} x ${item.quantity}</p>
                 <p class="text-primary font-bold">Subtotal: R$ ${formatPrice(subtotal)}</p>
             </div>
             <div class="flex items-center space-x-2">
-                <button data-id="${item.id}" data-action="decrease" class="quantity-btn p-1 bg-white border border-tertiary rounded-full hover:bg-gray-200 transition-colors">
-                    <i class="fas fa-minus text-xs"></i>
+                <button data-id="${item.id}" data-action="decrease" class="quantity-btn p-1 bg-white border border-tertiary rounded-full hover:bg-gray-200 transition-colors dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-600">
+                    <i class="fas fa-minus text-xs dark:text-white"></i>
                 </button>
-                <span class="font-medium">${item.quantity}</span>
-                <button data-id="${item.id}" data-action="increase" class="quantity-btn p-1 bg-white border border-tertiary rounded-full hover:bg-gray-200 transition-colors">
-                    <i class="fas fa-plus text-xs"></i>
+                <span class="font-medium dark:text-white">${item.quantity}</span>
+                <button data-id="${item.id}" data-action="increase" class="quantity-btn p-1 bg-white border border-tertiary rounded-full hover:bg-gray-200 transition-colors dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-600">
+                    <i class="fas fa-plus text-xs dark:text-white"></i>
                 </button>
-                <button data-id="${item.id}" class="remove-btn p-1 bg-red-100 text-red-500 rounded-full hover:bg-red-200 transition-colors">
+                <button data-id="${item.id}" class="remove-btn p-1 bg-red-100 text-red-500 rounded-full hover:bg-red-200 transition-colors dark:bg-red-900/30 dark:text-red-400">
                     <i class="fas fa-trash text-sm"></i>
                 </button>
             </div>
@@ -946,6 +1052,7 @@ function checkout() {
     renderProducts();
     updateDashboard();
     renderCartItems();
+    renderLowStockAlerts(); // Atualizar alertas após checkout
     closeCartModal();
     
     showNotification(`Pedido #${order.id} realizado com sucesso! Total: R$ ${formatPrice(order.total)}`, 'success');
@@ -1032,6 +1139,7 @@ function handleProductSubmit(event) {
     renderProducts();
     updateDashboard();
     renderCategories();
+    renderLowStockAlerts(); // Atualizar alertas
     closeModal();
 }
 
@@ -1166,7 +1274,7 @@ function updateStockStatus() {
     
     if (criticalStock.length === 0) {
         stockStatusList.innerHTML = `
-            <li class="text-center py-4 text-tertiary">
+            <li class="text-center py-4 text-tertiary dark:text-gray-400">
                 <i class="fas fa-box-open text-xl mb-2"></i>
                 <p class="text-sm">Nenhum produto em estoque crítico.</p>
             </li>
@@ -1176,9 +1284,9 @@ function updateStockStatus() {
     
     criticalStock.forEach(p => {
         const li = document.createElement('li');
-        li.className = 'flex justify-between items-center p-2 border-b border-tertiary/50 last:border-b-0';
+        li.className = 'flex justify-between items-center p-2 border-b border-tertiary/50 last:border-b-0 dark:border-gray-700';
         li.innerHTML = `
-            <span class="font-medium text-secondary">${p.name}</span>
+            <span class="font-medium text-secondary dark:text-white">${p.name}</span>
             <span class="text-sm font-bold text-red-500">${p.stock} un.</span>
         `;
         stockStatusList.appendChild(li);
@@ -1209,7 +1317,7 @@ function updateRecentOrders() {
     
     if (recentOrders.length === 0) {
         recentOrdersList.innerHTML = `
-            <li class="text-center py-4 text-tertiary">
+            <li class="text-center py-4 text-tertiary dark:text-gray-400">
                 <i class="fas fa-shopping-bag text-xl mb-2"></i>
                 <p class="text-sm">Nenhum pedido recente.</p>
             </li>
@@ -1219,11 +1327,11 @@ function updateRecentOrders() {
     
     recentOrders.forEach(order => {
         const li = document.createElement('li');
-        li.className = 'flex justify-between items-center p-2 border-b border-tertiary/50 last:border-b-0';
+        li.className = 'flex justify-between items-center p-2 border-b border-tertiary/50 last:border-b-0 dark:border-gray-700';
         li.innerHTML = `
             <div class="flex items-center space-x-2">
                 <i class="fas fa-receipt text-primary"></i>
-                <span class="font-medium text-secondary">Pedido #${order.id}</span>
+                <span class="font-medium text-secondary dark:text-white">Pedido #${order.id}</span>
             </div>
             <span class="text-sm font-bold text-green-600">R$ ${formatPrice(order.total)}</span>
         `;
@@ -1248,5 +1356,6 @@ function addTestProduct() {
     updateCategoryCount();
     renderProducts();
     updateDashboard();
+    renderLowStockAlerts(); // Atualizar alertas
     showNotification('Produto teste adicionado!', 'success');
 }
